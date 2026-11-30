@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-CS 228 Project Checkpoint 1: Mixture of Experts face anti-spoofing on CelebA-Spoof (not in the repo; see README). Done: cleaning/splits (`checkpoint1.preprocess`), face/background crop cache (`checkpoint1.crops`), EDA (`checkpoint1.eda`) and a ResNet-18 baseline (`checkpoint1.baseline`). The gated MoE (`checkpoint1.moe`) is implemented but has no notebook yet. `src/checkpoint1/__init__.py` holds a placeholder `main()`.
+CS 228 Project (Checkpoints 1 and 2): Mixture of Experts face anti-spoofing on CelebA-Spoof (not in the repo; see README). Done: cleaning/splits (`checkpoint1.preprocess`), face/background crop cache (`checkpoint1.crops`), EDA (`checkpoint1.eda`) and a ResNet-18 baseline (`checkpoint1.baseline`). The gated MoE (`checkpoint1.moe`), the comparison and error analysis (`checkpoint1.compare`) and the `results/` folder are done for Checkpoint 2. `src/checkpoint1/__init__.py` holds a placeholder `main()`.
 
 ## Environment
 
@@ -16,7 +16,8 @@ CS 228 Project Checkpoint 1: Mixture of Experts face anti-spoofing on CelebA-Spo
 - `python -m checkpoint1.baseline [--n-train|--n-val|--n-test N|all] [--epochs 3] [--recompute]` writes to `outputs/baseline/`. The model and scores are reused while `config.json` matches. DataLoader workers default to 0 when `/dev/shm` is under 1 GB (Docker's is 64 MB), since more would hang.
 - `python -m checkpoint1.moe` takes the same flags as the baseline plus `--crop-dir`. It trains face and background ResNet-18 experts with a softmax gate. Each expert has aux heads on spoof rows only: attack type for the face expert, illumination/environment for the background expert. It writes to `outputs/moe/` and caches like the baseline. The scores CSVs also hold each expert's score, `gate_face` and `attack_type_pred`.
 - `python -m checkpoint1.compare [--baseline-dir|--moe-dir|--out-dir|--crop-dir]` reads both models' scores CSVs (they must hold the same rows) and writes the metric tables (val and test; each MoE expert also scored alone), per-attack/condition error rates, gate weights, aux attack-type accuracy and the error analysis (worst MoE errors, FAR per attack type × illumination, which experts were right) to `outputs/compare/`, with figures in `outputs/compare/figures/`. The failure examples figure needs the crop cache.
-- Notebooks `preprocessing`, `eda` and `baseline` call the code above and hold all report numbers. Execute them with `uv run jupyter nbconvert --execute`.
+- Notebooks `preprocessing`, `eda`, `baseline` and `moe` (MoE + compare) call the code above and hold all report numbers. The baseline and moe notebooks default to the full 1-epoch cached runs. Execute them with `uv run jupyter nbconvert --execute`.
+- `bash scripts/collect_results.sh` copies configs, logs, scores, tables and figures (no `model.pt`) from `outputs/` to the committed `results/`.
 - No tests or linter.
 
 ## Conventions

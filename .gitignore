@@ -10,3 +10,4 @@ outputs/eda/
 data/
 outputs/
 local/
+*.pt

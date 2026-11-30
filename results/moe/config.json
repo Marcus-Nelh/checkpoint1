@@ -1,0 +1,31 @@
+{
+  "seed": 228,
+  "epochs": 1,
+  "batch_size": 64,
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "expert_loss_weight": 0.5,
+  "aux_loss_weight": 0.1,
+  "aux_heads": {
+    "face": {
+      "attack_type": 10
+    },
+    "background": {
+      "illumination": 4,
+      "environment": 2
+    }
+  },
+  "workers": 8,
+  "manifest_dir": "data/processed",
+  "crop_dir": "data/processed/crops",
+  "background_fill": [
+    124,
+    116,
+    104
+  ],
+  "rows": {
+    "train": 442001,
+    "val": 50381,
+    "test": 64652
+  }
+}

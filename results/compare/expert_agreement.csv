@@ -1,0 +1,13 @@
+class,face_expert,background_expert,moe,count,mean_gate_face
+attack,right,right,right,31390,0.6107037394222046
+attack,right,wrong,right,5705,0.5460414570604732
+attack,right,wrong,wrong,4730,0.4551997866807611
+attack,wrong,right,right,441,0.5623241499773243
+attack,wrong,right,wrong,722,0.7177917791412742
+attack,wrong,wrong,wrong,2527,0.4808495245904234
+live,right,right,right,18448,0.7014914256661968
+live,right,wrong,right,526,0.8567397262167301
+live,right,wrong,wrong,28,0.6226428335714286
+live,wrong,right,right,65,0.4623453144615385
+live,wrong,right,wrong,27,0.515043802962963
+live,wrong,wrong,wrong,43,0.6101054011627908
