@@ -1,7 +1,7 @@
 """Baseline for CelebA-Spoof: an ImageNet ResNet-18 fine-tuned on the face crop.
 
     uv run python -m checkpoint1.baseline [--manifest-dir data/processed] [--n-train N|all]
-        [--n-val N|all] [--n-test N|all] [--epochs 3] [--seed 228] [--recompute]
+        [--n-val N|all] [--n-test N|all] [--epochs 3] [--seed 228] [--crop-dir DIR] [--recompute]
 
 Needs the manifests from checkpoint1.preprocess. By default each split is a small seeded subset.
 A face is classified as spoof when P(spoof) >= 0.5. The trained model and scores are saved in
@@ -43,9 +43,15 @@ def set_seeds(seed):
 
 
 def pick_device():
-    if torch.backends.mps.is_available():
-        return torch.device("mps")
+    if torch.cuda.is_available():
+        return torch.device("cuda")
     return torch.device("cpu")
+
+
+def worker_context(workers):
+    """Start DataLoader workers with fork, so the dataset is shared instead of pickled to each worker
+    (Python 3.14's default, forkserver, fails on the full manifest)."""
+    return "fork" if workers > 0 else None
 
 
 def default_workers():
@@ -71,9 +77,10 @@ def subset(manifest, n_images, seed):
 class FaceCrops(Dataset):
     """(normalised 224x224 face crop, is_spoof). Training uses a horizontal flip and a random crop."""
 
-    def __init__(self, manifest, root, train):
+    def __init__(self, manifest, root, train, crop_dir=None):
         self.root = root
-        self.rows = manifest.to_dict("records")
+        self.crop_dir = crop_dir
+        self.rows = data.compact_rows(manifest, data.CROP_COLUMNS + ["is_spoof"])
         if train:
             augment = [transforms.RandomHorizontalFlip(), transforms.RandomCrop(224)]
         else:
@@ -86,15 +93,15 @@ class FaceCrops(Dataset):
 
     def __getitem__(self, i):
         row = self.rows[i]
-        image = data.load_crop(self.root, row, "face", side=240)
+        image = data.load_image(self.root, row, "face", side=240, crop_dir=self.crop_dir)
         return self.transform(image), torch.tensor(float(row["is_spoof"]))
 
 
-def make_loader(manifest, root, train, batch_size, workers, seed):
+def make_loader(manifest, root, train, batch_size, workers, seed, crop_dir=None):
     generator = torch.Generator()
     generator.manual_seed(seed)
-    return DataLoader(FaceCrops(manifest, root, train), batch_size=batch_size, shuffle=train,
-                      num_workers=workers, generator=generator)
+    return DataLoader(FaceCrops(manifest, root, train, crop_dir), batch_size=batch_size, shuffle=train,
+                      num_workers=workers, multiprocessing_context=worker_context(workers), generator=generator)
 
 
 # ----------------------------------------------------------------------------- model
@@ -106,11 +113,12 @@ def build_model():
 
 
 @torch.no_grad()
-def predict(model, manifest, root, device, batch_size, workers, seed):
+def predict(model, manifest, root, device, batch_size, workers, seed, crop_dir=None):
     """P(spoof) for every row of the manifest, in order."""
     model.eval()
     scores = []
-    for images, _ in tqdm(make_loader(manifest, root, False, batch_size, workers, seed), desc="predict", leave=False):
+    loader = make_loader(manifest, root, False, batch_size, workers, seed, crop_dir)
+    for images, _ in tqdm(loader, desc="predict", leave=False):
         logits = model(images.to(device)).squeeze(1)
         scores.append(torch.sigmoid(logits).cpu().numpy())
     return np.concatenate(scores)
@@ -121,13 +129,14 @@ def train(model, train_set, val_set, root, out_dir, config, device):
     optimizer = torch.optim.AdamW(model.parameters(), lr=config["lr"], weight_decay=config["weight_decay"])
     n_spoof = train_set["is_spoof"].sum()
     n_live = len(train_set) - n_spoof
-    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(n_live / n_spoof, device=device))
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(float(n_live / n_spoof), device=device))
     history = []
     best_auc = -1
     for epoch in range(config["epochs"]):
         model.train()
         total_loss = 0
-        loader = make_loader(train_set, root, True, config["batch_size"], config["workers"], config["seed"] + epoch)
+        loader = make_loader(train_set, root, True, config["batch_size"], config["workers"], config["seed"] + epoch,
+                             config["crop_dir"])
         for images, targets in tqdm(loader, desc=f"epoch {epoch + 1}/{config['epochs']}"):
             images = images.to(device)
             targets = targets.to(device)
@@ -137,7 +146,8 @@ def train(model, train_set, val_set, root, out_dir, config, device):
             optimizer.step()
             total_loss += loss.item() * len(targets)
 
-        val_scores = predict(model, val_set, root, device, config["batch_size"], config["workers"], config["seed"])
+        val_scores = predict(model, val_set, root, device, config["batch_size"], config["workers"], config["seed"],
+                             config["crop_dir"])
         val_auc = roc_auc_score(val_set["is_spoof"], val_scores)
         val_eer, _ = eer(val_set["is_spoof"], val_scores)
         history.append({"epoch": epoch + 1, "train_loss": total_loss / len(train_set),
@@ -238,8 +248,9 @@ def fig_per_attack(test_scores, fig_dir):
 
 def run_baseline(root=None, manifest_dir="data/processed", out_dir="outputs/baseline", sizes=None,
                  seed=data.SEED, epochs=3, batch_size=64, lr=1e-4, weight_decay=1e-4, workers=None,
-                 recompute=False):
-    """Train (or load the cached) model and score val and test. Returns (history, scores)."""
+                 recompute=False, crop_dir=None):
+    """Train (or load the cached) model and score val and test. Returns (history, scores).
+    With crop_dir, face crops are read from the checkpoint1.crops cache instead of the full images."""
     root = data.check_data_root(root)
     out_dir = Path(out_dir)
     fig_dir = out_dir / "figures"
@@ -256,7 +267,7 @@ def run_baseline(root=None, manifest_dir="data/processed", out_dir="outputs/base
         splits[split] = subset(manifest, sizes.get(split, DEFAULT_SIZES[split]), seed)
 
     config = {"seed": seed, "epochs": epochs, "batch_size": batch_size, "lr": lr, "weight_decay": weight_decay,
-              "workers": workers, "manifest_dir": str(manifest_dir),
+              "workers": workers, "manifest_dir": str(manifest_dir), "crop_dir": crop_dir,
               "rows": {split: len(splits[split]) for split in SPLITS}}
     print(f"device {device}; rows {config['rows']}")
 
@@ -274,7 +285,7 @@ def run_baseline(root=None, manifest_dir="data/processed", out_dir="outputs/base
         for split, path in score_paths.items():
             keep = ["path", "is_spoof", "spoof_type", "illumination", "environment"]
             scores[split] = splits[split][keep].copy()
-            scores[split]["score"] = predict(model, splits[split], root, device, batch_size, workers, seed)
+            scores[split]["score"] = predict(model, splits[split], root, device, batch_size, workers, seed, crop_dir)
             scores[split].to_csv(path, index=False)
 
     history = pd.read_csv(out_dir / "history.csv")
@@ -302,12 +313,14 @@ def main():
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--workers", type=int, default=None, help="DataLoader workers (default: 0 if /dev/shm < 1 GB, else min(8, CPUs - 1))")
+    parser.add_argument("--crop-dir", default=None, help="read face crops from this checkpoint1.crops cache")
     parser.add_argument("--recompute", action="store_true", help="retrain even if the cached model matches")
     args = parser.parse_args()
 
     sizes = {"train": args.n_train, "val": args.n_val, "test": args.n_test}
     history, scores = run_baseline(args.data_root, args.manifest_dir, args.out_dir, sizes, args.seed, args.epochs,
-                                   args.batch_size, args.lr, workers=args.workers, recompute=args.recompute)
+                                   args.batch_size, args.lr, workers=args.workers, recompute=args.recompute,
+                                   crop_dir=args.crop_dir)
     print(history.to_string(index=False))
     print(pd.DataFrame([metrics(scores["test"])]).to_string(index=False))
 

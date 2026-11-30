@@ -23,6 +23,8 @@ DEFAULT_ROOT = Path("data/CelebA_Spoof")
 SEED = 228
 SPLITS = ("train", "test")
 BBOX_REF = 224  # _BB.txt coordinates are relative to a 224x224 resize
+MASK_COLOR = (124, 116, 104)  # ImageNet mean RGB, 0 after normalisation
+CROP_COLUMNS = ["path", "face_l", "face_t", "face_r", "face_b", "ctx_l", "ctx_t", "ctx_r", "ctx_b"]  # what load_crop reads
 
 SPOOF_TYPES = {0: "Live", 1: "Photo", 2: "Poster", 3: "A4", 4: "Face Mask", 5: "Upper Body Mask",
                6: "Region Mask", 7: "PC", 8: "Pad", 9: "Phone", 10: "3D Mask"}
@@ -90,12 +92,44 @@ def read_bbox(image_path, image_size):
 
 
 def load_crop(root, row, kind="face", side=224):
-    """Square face or context crop from a manifest row, resized with bicubic interpolation.
-    Parts of the box outside the image are filled with black."""
+    """Square crop from a manifest row, resized with bicubic interpolation. kind is "face", "context",
+    or "background": the context crop with the face box filled with the ImageNet mean colour, so only background,
+    lighting and attack-medium edges remain. Parts of the box outside the image are filled with black."""
     prefix = "face" if kind == "face" else "ctx"
     box = (int(row[f"{prefix}_l"]), int(row[f"{prefix}_t"]), int(row[f"{prefix}_r"]), int(row[f"{prefix}_b"]))
     with Image.open(Path(root) / row["path"]) as image:
-        return image.convert("RGB").crop(box).resize((side, side), Image.BICUBIC)
+        crop = image.convert("RGB").crop(box).resize((side, side), Image.BICUBIC)
+    if kind == "background":
+        scale = side / (box[2] - box[0])
+        face_box = [round((int(row[f"face_{edge}"]) - box[offset]) * scale)
+                    for edge, offset in (("l", 0), ("t", 1), ("r", 0), ("b", 1))]
+        crop.paste(MASK_COLOR, face_box)
+    return crop
+
+
+def crop_path(crop_dir, row, kind):
+    """Where the cached crop of a manifest row is stored: crop_dir/kind/<image path>."""
+    return Path(crop_dir) / kind / row["path"]
+
+
+def compact_rows(manifest, columns):
+    """The manifest columns as one numpy record array (fixed-width path strings, int labels) for a Dataset.
+    It holds no Python objects, so forked DataLoader workers share it instead of each copying it page by page
+    (reading a Python object writes its reference count)."""
+    path_width = manifest["path"].str.len().max()
+    dtype = [(column, f"U{path_width}" if column == "path" else "i8") for column in columns]
+    return np.array(list(manifest[columns].itertuples(index=False)), dtype=dtype)
+
+
+def load_image(root, row, kind="face", side=224, crop_dir=None):
+    """The crop from the cache in crop_dir (written by checkpoint1.crops), or cut from the full image if crop_dir is None."""
+    if crop_dir is None:
+        return load_crop(root, row, kind, side)
+    with Image.open(crop_path(crop_dir, row, kind)) as image:
+        crop = image.convert("RGB")
+    if crop.size != (side, side):
+        crop = crop.resize((side, side), Image.BICUBIC)
+    return crop
 
 
 def sample_per_type(labels, n_images, seed=SEED):

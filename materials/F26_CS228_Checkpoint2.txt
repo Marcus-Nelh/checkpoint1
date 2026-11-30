@@ -1,0 +1,119 @@
+Fall 2026 - CS 228: Biometric Security with AI
+Project Checkpoint Assignment 2
+Due Date: December 1, 2026, 11:59 PM (Pacific time)
+Format: 5 to 6 page technical report (an incremental update of your Checkpoint 1 report) and
+the updated code repository. One submission per team (or per individual for a one person
+project). No late submissions. Total 100 points.
+AI usage: You may use an AI assistant for coding and for writing the document, but do not paste
+in anything you have not read and approved. Everything you submit is your work, and you will
+be asked to explain and elaborate on it. A part of the work that you cannot explain when
+questioned is treated as plagiarism.
+
+Assignment Overview
+Checkpoint 1 measured a simple baseline on your data. Checkpoint 2 is the main technical part
+of the project: by the due date you implement and evaluate the method you proposed (for
+example a deep network, a transformer, a fusion of modalities, an attack, or a defense) and
+compare it with your Checkpoint 1 baseline.
+This submission must be an incremental update of your Checkpoint 1 report, not a new
+document: expand it into a first draft of your final paper. Where the Checkpoint 1 feedback
+asked for a correction, make it in this version.
+Not every item below applies to every project. The projects build, attack or test different
+systems, so some items (marked "(if applicable)") fit only some of them. Use the items that fit
+your project; where an item does not apply, say so in one sentence and present the equivalent
+work instead.
+
+Technical Deliverables
+1. The Extended Technical Report
+Your report should now reach 5 to 6 pages in length, including figures and tables (references
+do not count), in the same IEEE or ACM LaTeX template as Checkpoint 1. The cover block
+(title, team members, and the nature of the project in one line: build, attack, or test) does not
+count toward the length. Keep the sections of Checkpoint 1 and add the following four, new or
+expanded from your proposal and Checkpoint 1; each is worth 20 points, and the repository in
+Section 2 is the fifth 20.
+
+I. System or Experiment Architecture Diagram (NEW, 20 points)
+Include one overview figure (high resolution, readable at the printed size) of your specific
+system or experiment: a structural picture of what the reader will find in the paper, not a generic
+flowchart. It must clearly label:
+•
+•
+•
+•
+•
+
+Input: The sensor or the data source.
+Preprocessing: Normalization, alignment or cropping, and noise reduction, in the order
+they run.
+Feature Extraction and Template Generation: The algorithm or network that turns a
+sample into features, and into a template or an embedding if your system stores one.
+Matcher or Classifier: The decision logic (for example a distance and a threshold, or a
+classifier) and what it outputs.
+Template Storage (if applicable): Where templates are stored and how they are
+retrieved for a 1:1 or a 1:N comparison.
+Note: Adapt the blocks to your project: an attack project marks where the attack enters
+the pipeline and what the attacker controls there; a test project marks the condition it
+varies and where it enters; a build project marks the component it makes robust.
+
+II. Advanced Methodology (EXPANDED from your proposal, 20 points)
+Describe your primary method so that another team could reproduce it:
+•
+
+•
+
+•
+•
+
+Architecture Choice: The layers and their sizes, the activation functions, the loss
+function (for example cross entropy or triplet loss), and every threshold (for a classical
+matcher, its settings and thresholds); for an attack, the threat model (what the attacker
+knows and controls) and the parameters of the attack.
+Training Strategy (if you train or fine-tune a model): The optimizer, learning rate,
+batch size, number of epochs, and the data augmentation and regularization used to
+prevent overfitting; state what was tuned and on which part of the data.
+Mathematical Formalism: Define your core algorithm or loss function in LaTeX, with
+every symbol defined.
+Changes: Say what changed since the proposal and Checkpoint 1, and why.
+
+III. Comprehensive Related Work (EXPANDED from your proposal, 20 points)
+Discuss 5 to 7 peer reviewed papers related to your project. For each paper, state what it did,
+on which data, and its main result. Move beyond summaries: analyze how your approach is
+similar to or different from these methods (the data, the model, the protocol, and the metric). A
+table with one row per paper and your project in the last row is a good way to organize the
+comparison.
+
+IV. Preliminary Results and Comparison (EXPANDED, 20 points)
+Present the results of your advanced method on the split of Checkpoint 1 (or on the corrected
+split, where the Checkpoint 1 feedback asked for one, with the baseline rerun on that split) and
+compare them directly with your Checkpoint 1 baseline.
+•
+
+•
+•
+•
+
+Quantitative Metrics: FAR, FRR and EER where your system verifies identities, with
+the count for every rate and the threshold used; otherwise the metrics of your task, with
+their counts (for example APCER and BPCER for presentation attack detection, rank-1
+accuracy for identification, or the attack success rate for an attack).
+Visualizations (if applicable): ROC or DET curves, or CMC curves for identification,
+with the baseline and the advanced method on the same axes.
+Error Analysis: A few specific cases where your method fails (for example lighting,
+pose, or noisy signals), with a hypothesis for each.
+Reproducibility: Fix and report your random seeds; every number in this section must
+be reproducible from the repository at the submitted commit.
+
+2. Updated Code Repository (20 points)
+Your GitHub or GitLab repository from Checkpoint 1 must reflect substantial progress:
+•
+•
+•
+•
+
+Scripts for training your advanced method (if applicable), with the settings
+(hyperparameters, seeds) stated.
+Evaluation scripts that generate the performance metrics and plots of the report.
+A results/ folder with saved model checkpoints (if applicable) or logs (do not upload the
+full dataset).
+The README.md and the list of dependencies updated for the new scripts.
+
+

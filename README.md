@@ -28,8 +28,12 @@ Use seed 228 for every step.
 | Step | Command | Notebook |
 |---|---|---|
 | Cleaning, splits | `uv run python -m checkpoint1.preprocess --out data/processed` | `notebooks/preprocessing.ipynb` |
+| Crop cache | `uv run python -m checkpoint1.crops --n-train all --n-val all --n-test all` | `notebooks/preprocessing.ipynb` |
 | EDA | `uv run python -m checkpoint1.eda --n-sample all` | `notebooks/eda.ipynb` |
-| Baseline | `uv run python -m checkpoint1.baseline --n-train all --n-val all --n-test all` | `notebooks/baseline.ipynb` |
+| Baseline | `uv run python -m checkpoint1.baseline --n-train all --n-val all --n-test all --epochs 1 --crop-dir data/processed/crops` | `notebooks/baseline.ipynb` |
+| Mixture of Experts | `uv run python -m checkpoint1.moe --n-train all --n-val all --n-test all --epochs 1 --crop-dir data/processed/crops` | — |
 
-Run `checkpoint1.preprocess` before the notebooks and the baseline. Each script accepts `--help`. For a quick test, pass a
+Run `checkpoint1.preprocess` before the notebooks and the baseline. `checkpoint1.crops` saves the face crop and the
+background crop (the context crop with the face filled with the ImageNet mean colour) of each row as 240 px JPEGs, so training does not decode
+full images. Pass the same `--n-*` sizes to it as to the models; without `--crop-dir`, the models crop the full images. Each script accepts `--help`. For a quick test, pass a
 small `--n-sample` (or `--n-train/--n-val/--n-test`) and a separate output folder, e.g. under `outputs/smoke/`.

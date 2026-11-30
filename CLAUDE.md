@@ -4,15 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-CS 228 Project Checkpoint 1: Mixture of Experts face anti-spoofing on CelebA-Spoof (not in the repo; see README). Done: cleaning/splits (`checkpoint1.preprocess`), EDA (`checkpoint1.eda`) and a ResNet-18 baseline (`checkpoint1.baseline`). The MoE models are not implemented, and `src/checkpoint1/__init__.py` holds a placeholder `main()`.
+CS 228 Project Checkpoint 1: Mixture of Experts face anti-spoofing on CelebA-Spoof (not in the repo; see README). Done: cleaning/splits (`checkpoint1.preprocess`), face/background crop cache (`checkpoint1.crops`), EDA (`checkpoint1.eda`) and a ResNet-18 baseline (`checkpoint1.baseline`). The gated MoE (`checkpoint1.moe`) is implemented but has no notebook yet. `src/checkpoint1/__init__.py` holds a placeholder `main()`.
 
 ## Environment
 
 - Python 3.14, managed with `uv` (`pyproject.toml`/`uv.lock` are the source of truth). Regenerate `requirements.txt` with `uv export --no-hashes --no-dev --no-emit-project > requirements.txt`.
 - The dataset root comes from `--root`/`--data-root` or `$CELEBA_SPOOF_ROOT`.
 - `python -m checkpoint1.preprocess [--n-sample N|all]` writes `manifest_{train,val,test}.csv` and `dropped_samples.csv` to `data/processed/`. The EDA and baseline need these files.
+- `python -m checkpoint1.crops [--n-train|--n-val|--n-test N|all]` caches 240 px face and background crops (the context crop with the face box filled with the ImageNet mean colour, `data.MASK_COLOR`) to `data/processed/crops/{face,background}/<image path>`. It picks the same seeded rows as the baseline and skips files that already exist unless `--recompute` is given. `--crop-dir` makes the baseline read from this cache. Both models are run for the report with `--epochs 1 --crop-dir data/processed/crops` on all rows, so they score the same images.
 - `python -m checkpoint1.eda [--n-sample N|all]` writes figures to `outputs/figures/`, plus `image_stats.csv` (cache) and `summary.csv` to `outputs/eda/`.
 - `python -m checkpoint1.baseline [--n-train|--n-val|--n-test N|all] [--epochs 3] [--recompute]` writes to `outputs/baseline/`. The model and scores are reused while `config.json` matches. DataLoader workers default to 0 when `/dev/shm` is under 1 GB (Docker's is 64 MB), since more would hang.
+- `python -m checkpoint1.moe` takes the same flags as the baseline plus `--crop-dir`. It trains face and background ResNet-18 experts with a softmax gate. Each expert has aux heads on spoof rows only: attack type for the face expert, illumination/environment for the background expert. It writes to `outputs/moe/` and caches like the baseline. The scores CSVs also hold each expert's score, `gate_face` and `attack_type_pred`.
 - Notebooks `preprocessing`, `eda` and `baseline` call the code above and hold all report numbers. Execute them with `uv run jupyter nbconvert --execute`.
 - No tests or linter.
 
