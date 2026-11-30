@@ -1,11 +1,12 @@
 """Compare the baseline and the Mixture of Experts on the same val and test rows.
 
     uv run python -m checkpoint1.compare [--baseline-dir outputs/baseline] [--moe-dir outputs/moe]
-        [--out-dir outputs/compare]
+        [--out-dir outputs/compare] [--crop-dir data/processed/crops]
 
 Needs the scores CSVs written by checkpoint1.baseline and checkpoint1.moe. Each expert of the MoE is also
-scored on its own. Writes summary.csv, per_attack.csv, per_condition.csv, gate.csv and attack_type_accuracy.csv
-to --out-dir, and the figures to --out-dir/figures.
+scored on its own. Writes summary.csv, per_attack.csv, per_condition.csv, gate.csv, attack_type_accuracy.csv
+and the error analysis (failures.csv, far_type_illumination.csv, expert_agreement.csv) to --out-dir, and the
+figures to --out-dir/figures. The failure examples figure reads crops from --crop-dir (checkpoint1.crops).
 """
 
 import argparse
@@ -95,6 +96,52 @@ def attack_type_accuracy(scores):
     return table
 
 
+# ----------------------------------------------------------------------------- error analysis
+
+def is_correct(scores, column):
+    """Whether the model in column classifies each row correctly at threshold 0.5."""
+    return (scores[column] >= THRESHOLD) == (scores["is_spoof"] == 1)
+
+
+def failures(scores, n_per_kind=20):
+    """The MoE's worst errors: attacks with the lowest scores and live faces with the highest, ties broken by path."""
+    spoof = scores["is_spoof"] == 1
+    wrong = ~is_correct(scores, "score_moe")
+    false_accepts = scores[spoof & wrong].sort_values(["score_moe", "path"]).head(n_per_kind)
+    false_rejects = scores[~spoof & wrong].sort_values(["score_moe", "path"], ascending=[False, True]).head(n_per_kind)
+    table = pd.concat([false_accepts.assign(kind="false accept"), false_rejects.assign(kind="false reject")])
+    table["spoof_type"] = table["spoof_type"].map(data.SPOOF_TYPES)
+    table["illumination"] = table["illumination"].map(data.ILLUMINATION)
+    table["environment"] = table["environment"].map(data.ENVIRONMENT)
+    columns = ["kind", "path", "spoof_type", "illumination", "environment", *MODELS.values(), "gate_face"]
+    return table[columns].reset_index(drop=True)
+
+
+def far_by_type_and_illumination(scores):
+    """MoE FAR ("errors/total") for every attack type and illumination at threshold 0.5."""
+    attacks = scores[scores["is_spoof"] == 1].assign(accepted=lambda frame: frame["score_moe"] < THRESHOLD)
+    cells = attacks.groupby(["spoof_type", "illumination"])["accepted"].agg(["sum", "count"])
+    cells["far"] = [f"{errors / total:.1%} ({errors:,}/{total:,})" for errors, total in zip(cells["sum"], cells["count"])]
+    table = cells["far"].unstack(fill_value="")
+    table.index = table.index.map(data.SPOOF_TYPES)
+    table.columns = table.columns.map(data.ILLUMINATION)
+    return table.rename_axis(index="spoof_type", columns=None).reset_index()
+
+
+def expert_agreement(scores):
+    """Rows counted by which of the face expert, background expert and MoE are right at 0.5, for attacks and
+    live faces separately, with the mean face gate weight of each group."""
+    groups = pd.DataFrame({
+        "class": np.where(scores["is_spoof"] == 1, "attack", "live"),
+        "face_expert": np.where(is_correct(scores, "score_face"), "right", "wrong"),
+        "background_expert": np.where(is_correct(scores, "score_background"), "right", "wrong"),
+        "moe": np.where(is_correct(scores, "score_moe"), "right", "wrong"),
+        "gate_face": scores["gate_face"],
+    })
+    table = groups.groupby(["class", "face_expert", "background_expert", "moe"])["gate_face"].agg(["count", "mean"])
+    return table.rename(columns={"mean": "mean_gate_face"}).reset_index()
+
+
 # ----------------------------------------------------------------------------- figures
 
 def fig_far_frr_curve(scores, fig_dir):
@@ -154,10 +201,36 @@ def fig_gate(scores, fig_dir):
     save(fig, fig_dir, "cmp_gate", "MoE gate weight per presentation type (test)")
 
 
+def fig_failures(scores, crop_dir, fig_dir, n_attack_types=5, n_live=3):
+    """Face and background crops of the worst MoE false accept for each of the attack types with the most
+    false accepts, then the worst false rejects."""
+    table = failures(scores, n_per_kind=len(scores))
+    false_accepts = table[table["kind"] == "false accept"]
+    top_types = false_accepts["spoof_type"].value_counts().index[:n_attack_types]
+    examples = pd.concat([false_accepts[false_accepts["spoof_type"] == spoof_type].head(1) for spoof_type in top_types]
+                         + [table[table["kind"] == "false reject"].head(n_live)])
+    if examples.empty:
+        print("no MoE errors at threshold 0.5; skipping cmp_failures.png")
+        return
+    fig, axes = plt.subplots(2, len(examples), figsize=(7, 2.4), layout="constrained", squeeze=False)
+    for column, row in enumerate(examples.to_dict("records")):
+        for axis, kind in zip(axes[:, column], ("face", "background")):
+            axis.imshow(data.load_image(None, row, kind, side=240, crop_dir=crop_dir))
+            axis.set_xticks([])
+            axis.set_yticks([])
+        axes[0, column].set_title(f"{row['spoof_type']}\nP(spoof) {row['score_moe']:.3f}\ngate {row['gate_face']:.2f}",
+                                  fontsize=5)
+    for axis, name in zip(axes[:, 0], ["Face", "Background"]):
+        axis.set_ylabel(name, fontsize=6)
+    save(fig, fig_dir, "cmp_failures", "Worst MoE errors on test (attacks accepted, then live faces rejected)")
+
+
 # ----------------------------------------------------------------------------- driver
 
-def run_compare(baseline_dir="outputs/baseline", moe_dir="outputs/moe", out_dir="outputs/compare"):
-    """Write the comparison tables and figures. Returns the tables as a dict of frames."""
+def run_compare(baseline_dir="outputs/baseline", moe_dir="outputs/moe", out_dir="outputs/compare",
+                crop_dir="data/processed/crops"):
+    """Write the comparison and error-analysis tables and figures. Returns the tables as a dict of frames.
+    The failure examples figure needs the checkpoint1.crops cache in crop_dir and is skipped without it."""
     out_dir = Path(out_dir)
     fig_dir = out_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
@@ -165,7 +238,9 @@ def run_compare(baseline_dir="outputs/baseline", moe_dir="outputs/moe", out_dir=
     test = scores_by_split["test"]
 
     tables = {"summary": summary(scores_by_split), "per_attack": per_attack(test), "per_condition": per_condition(test),
-              "gate": gate_by_group(test), "attack_type_accuracy": attack_type_accuracy(test)}
+              "gate": gate_by_group(test), "attack_type_accuracy": attack_type_accuracy(test),
+              "failures": failures(test), "far_type_illumination": far_by_type_and_illumination(test),
+              "expert_agreement": expert_agreement(test)}
     for name, table in tables.items():
         table.to_csv(out_dir / f"{name}.csv", index=False)
 
@@ -173,6 +248,10 @@ def run_compare(baseline_dir="outputs/baseline", moe_dir="outputs/moe", out_dir=
     fig_per_attack(tables["per_attack"], fig_dir)
     fig_gate(test, fig_dir)
     fig_far_frr(with_score(test, "score_moe"), fig_dir, "moe_far_frr", "MoE")
+    if Path(crop_dir).exists():
+        fig_failures(test, crop_dir, fig_dir)
+    else:
+        print(f"{crop_dir} not found; skipping cmp_failures.png")
     return tables
 
 
@@ -181,11 +260,13 @@ def main():
     parser.add_argument("--baseline-dir", default="outputs/baseline")
     parser.add_argument("--moe-dir", default="outputs/moe")
     parser.add_argument("--out-dir", default="outputs/compare")
+    parser.add_argument("--crop-dir", default="data/processed/crops", help="checkpoint1.crops cache for the failure examples")
     args = parser.parse_args()
 
-    tables = run_compare(args.baseline_dir, args.moe_dir, args.out_dir)
+    tables = run_compare(args.baseline_dir, args.moe_dir, args.out_dir, args.crop_dir)
     summary_table = tables["summary"]
     print(summary_table[summary_table["split"] == "test"].to_string(index=False))
+    print(tables["expert_agreement"].to_string(index=False))
 
 
 if __name__ == "__main__":
