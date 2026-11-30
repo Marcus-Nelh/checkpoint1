@@ -15,6 +15,7 @@ CS 228 Project Checkpoint 1: Mixture of Experts face anti-spoofing on CelebA-Spo
 - `python -m checkpoint1.eda [--n-sample N|all]` writes figures to `outputs/figures/`, plus `image_stats.csv` (cache) and `summary.csv` to `outputs/eda/`.
 - `python -m checkpoint1.baseline [--n-train|--n-val|--n-test N|all] [--epochs 3] [--recompute]` writes to `outputs/baseline/`. The model and scores are reused while `config.json` matches. DataLoader workers default to 0 when `/dev/shm` is under 1 GB (Docker's is 64 MB), since more would hang.
 - `python -m checkpoint1.moe` takes the same flags as the baseline plus `--crop-dir`. It trains face and background ResNet-18 experts with a softmax gate. Each expert has aux heads on spoof rows only: attack type for the face expert, illumination/environment for the background expert. It writes to `outputs/moe/` and caches like the baseline. The scores CSVs also hold each expert's score, `gate_face` and `attack_type_pred`.
+- `python -m checkpoint1.compare [--baseline-dir|--moe-dir|--out-dir]` reads both models' scores CSVs (they must hold the same rows) and writes the metric tables (val and test; each MoE expert also scored alone), per-attack/condition error rates, gate weights and aux attack-type accuracy to `outputs/compare/`, with figures in `outputs/compare/figures/`.
 - Notebooks `preprocessing`, `eda` and `baseline` call the code above and hold all report numbers. Execute them with `uv run jupyter nbconvert --execute`.
 - No tests or linter.
 

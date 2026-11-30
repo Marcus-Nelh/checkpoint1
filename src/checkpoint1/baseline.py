@@ -212,7 +212,7 @@ def per_group(scores, column, names, threshold=THRESHOLD):
 
 # ----------------------------------------------------------------------------- figures
 
-def fig_far_frr(test_scores, fig_dir):
+def fig_far_frr(test_scores, fig_dir, name="base_far_frr", model="baseline"):
     frr, tpr, thresholds = roc_curve(test_scores["is_spoof"], test_scores["score"])
     thresholds = np.minimum(thresholds, 1.0)
     test_eer, eer_threshold = eer(test_scores["is_spoof"], test_scores["score"])
@@ -223,8 +223,8 @@ def fig_far_frr(test_scores, fig_dir):
               label=f"EER {test_eer:.2%} at {eer_threshold:.3f}")
     axis.set(xlabel="Threshold on P(spoof)", ylabel="Error rate", xlim=(0, 1), ylim=(0, 1))
     axis.legend(frameon=False, fontsize=5)
-    fig.suptitle("FAR and FRR against threshold (test)")
-    fig.savefig(fig_dir / "base_far_frr.png")
+    fig.suptitle(f"FAR and FRR against threshold ({model}, test)")
+    fig.savefig(Path(fig_dir) / f"{name}.png")
     plt.close(fig)
 
 

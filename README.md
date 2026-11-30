@@ -32,6 +32,7 @@ Use seed 228 for every step.
 | EDA | `uv run python -m checkpoint1.eda --n-sample all` | `notebooks/eda.ipynb` |
 | Baseline | `uv run python -m checkpoint1.baseline --n-train all --n-val all --n-test all --epochs 1 --crop-dir data/processed/crops` | `notebooks/baseline.ipynb` |
 | Mixture of Experts | `uv run python -m checkpoint1.moe --n-train all --n-val all --n-test all --epochs 1 --crop-dir data/processed/crops` | — |
+| Compare baseline and MoE | `uv run python -m checkpoint1.compare` | — |
 
 Run `checkpoint1.preprocess` before the notebooks and the baseline. `checkpoint1.crops` saves the face crop and the
 background crop (the context crop with the face filled with the ImageNet mean colour) of each row as 240 px JPEGs, so training does not decode
