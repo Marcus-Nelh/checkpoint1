@@ -5,7 +5,7 @@
 
 Needs the scores CSVs written by checkpoint1.baseline and checkpoint1.moe. Each expert of the MoE is also
 scored on its own. Writes summary.csv, per_attack.csv, per_condition.csv, gate.csv, attack_type_accuracy.csv
-and the error analysis (failures.csv, far_type_illumination.csv, expert_agreement.csv) to --out-dir, and the
+and the error analysis (failures.csv, far_type_illumination.csv, expert_agreement.csv, routing.csv) to --out-dir, and the
 figures to --out-dir/figures. The failure examples figure reads crops from --crop-dir (checkpoint1.crops).
 """
 
@@ -117,12 +117,30 @@ def failures(scores, n_per_kind=20):
     return table[columns].reset_index(drop=True)
 
 
+def routing(scores_by_split):
+    """Per split: rows where the two experts disagree at 0.5, how many of them the gate weights toward the right
+    expert and the MoE gets right, and the MoE's errors against a perfect gate's (rows where both experts are wrong)."""
+    rows = []
+    for split, scores in scores_by_split.items():
+        face_right = is_correct(scores, "score_face")
+        background_right = is_correct(scores, "score_background")
+        disagree = face_right != background_right
+        gate_toward_face = scores["gate_face"] > 0.5
+        rows.append({"split": split, "experts_disagree": disagree.sum(),
+                     "gate_toward_right_expert": (disagree & (gate_toward_face == face_right)).sum(),
+                     "moe_right_when_disagree": (disagree & is_correct(scores, "score_moe")).sum(),
+                     "moe_errors": (~is_correct(scores, "score_moe")).sum(),
+                     "perfect_gate_errors": (~face_right & ~background_right).sum()})
+    return pd.DataFrame(rows)
+
+
 def far_by_type_and_illumination(scores):
     """MoE FAR ("errors/total") for every attack type and illumination at threshold 0.5."""
-    attacks = scores[scores["is_spoof"] == 1].assign(accepted=lambda frame: frame["score_moe"] < THRESHOLD)
+    attacks = scores[scores["is_spoof"] == 1].copy()
+    attacks["accepted"] = attacks["score_moe"] < THRESHOLD
     cells = attacks.groupby(["spoof_type", "illumination"])["accepted"].agg(["sum", "count"])
     cells["far"] = [f"{errors / total:.1%} ({errors:,}/{total:,})" for errors, total in zip(cells["sum"], cells["count"])]
-    table = cells["far"].unstack(fill_value="")
+    table = cells["far"].unstack(fill_value="")  # one row per attack type, one column per illumination
     table.index = table.index.map(data.SPOOF_TYPES)
     table.columns = table.columns.map(data.ILLUMINATION)
     return table.rename_axis(index="spoof_type", columns=None).reset_index()
@@ -206,9 +224,13 @@ def fig_failures(scores, crop_dir, fig_dir, n_attack_types=5, n_live=3):
     false accepts, then the worst false rejects."""
     table = failures(scores, n_per_kind=len(scores))
     false_accepts = table[table["kind"] == "false accept"]
+    false_rejects = table[table["kind"] == "false reject"]
     top_types = false_accepts["spoof_type"].value_counts().index[:n_attack_types]
-    examples = pd.concat([false_accepts[false_accepts["spoof_type"] == spoof_type].head(1) for spoof_type in top_types]
-                         + [table[table["kind"] == "false reject"].head(n_live)])
+    examples = []
+    for spoof_type in top_types:
+        examples.append(false_accepts[false_accepts["spoof_type"] == spoof_type].head(1))  # worst first
+    examples.append(false_rejects.head(n_live))
+    examples = pd.concat(examples)
     if examples.empty:
         print("no MoE errors at threshold 0.5; skipping cmp_failures.png")
         return
@@ -240,7 +262,7 @@ def run_compare(baseline_dir="outputs/baseline", moe_dir="outputs/moe", out_dir=
     tables = {"summary": summary(scores_by_split), "per_attack": per_attack(test), "per_condition": per_condition(test),
               "gate": gate_by_group(test), "attack_type_accuracy": attack_type_accuracy(test),
               "failures": failures(test), "far_type_illumination": far_by_type_and_illumination(test),
-              "expert_agreement": expert_agreement(test)}
+              "expert_agreement": expert_agreement(test), "routing": routing(scores_by_split)}
     for name, table in tables.items():
         table.to_csv(out_dir / f"{name}.csv", index=False)
 

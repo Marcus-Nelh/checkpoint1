@@ -168,7 +168,7 @@ def eer(labels, scores):
     frr, tpr, thresholds = roc_curve(labels, scores)  # spoof is positive, so FPR = live rejected = FRR
     far = 1 - tpr
     i = np.argmin(np.abs(far - frr))
-    return (far[i] + frr[i]) / 2, min(thresholds[i], 1.0)
+    return (far[i] + frr[i]) / 2, min(thresholds[i], 1.0)  # roc_curve's first threshold is inf
 
 
 def metrics(scores, threshold=THRESHOLD):

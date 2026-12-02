@@ -1,41 +1,41 @@
 kind,path,spoof_type,illumination,environment,score_baseline,score_moe,score_face,score_background,gate_face
-false accept,Data/test/6267/spoof/515508.png,PC,Normal,Indoor,4.5255665e-06,6.98008e-07,1.2848034e-07,0.0035058449,0.8343601
-false accept,Data/test/5620/spoof/537061.png,PC,Normal,Indoor,0.1100926,1.6449458e-05,0.0015846465,1.1130394e-06,0.37083295
-false accept,Data/test/5620/spoof/546684.png,PC,Normal,Indoor,0.18910502,2.5370315e-05,0.0015360937,2.2015363e-06,0.37323353
-false accept,Data/test/6399/spoof/517535.png,A4,Normal,Indoor,0.25632244,3.4982495e-05,1.7523718e-05,0.97539604,0.9527532
-false accept,Data/test/6459/spoof/517300.png,PC,Normal,Indoor,0.32675675,3.844573e-05,0.10982217,6.568833e-07,0.33512855
-false accept,Data/test/5563/spoof/498492.png,PC,Normal,Indoor,0.44627672,3.9145507e-05,0.0012888323,4.0785603e-06,0.3928373
-false accept,Data/test/5091/spoof/539209.png,PC,Normal,Indoor,0.01617063,4.1601143e-05,0.032994155,1.2471904e-06,0.34328702
-false accept,Data/test/5075/spoof/507748.png,Upper Body Mask,Normal,Indoor,0.9972373,4.182821e-05,0.5712322,1.2819199e-07,0.35823327
-false accept,Data/test/5075/spoof/551961.png,Upper Body Mask,Normal,Indoor,0.9990478,4.205571e-05,0.5786972,1.2078799e-07,0.36024365
-false accept,Data/test/6459/spoof/514183.png,PC,Normal,Indoor,0.5983018,4.8514907e-05,0.12706088,5.5607666e-07,0.35821334
-false accept,Data/test/6459/spoof/534244.png,PC,Normal,Indoor,0.47908512,5.0168408e-05,0.29931167,4.639235e-07,0.34103853
-false accept,Data/test/5620/spoof/556463.png,PC,Normal,Indoor,0.12990466,5.0725674e-05,0.003297554,3.8805015e-06,0.38091463
-false accept,Data/test/5091/spoof/551797.png,PC,Normal,Indoor,0.009406283,5.0812192e-05,0.016868947,2.1090536e-06,0.3533924
-false accept,Data/test/5620/spoof/508648.png,PC,Normal,Indoor,0.050031677,5.2263233e-05,0.00056624744,1.1012132e-05,0.3952041
-false accept,Data/test/5091/spoof/558427.png,PC,Normal,Indoor,0.014740858,5.2547988e-05,0.035498403,1.5975339e-06,0.34776932
-false accept,Data/test/5091/spoof/548006.png,PC,Normal,Indoor,0.02016088,5.6194876e-05,0.041271996,1.7239607e-06,0.3441083
-false accept,Data/test/5620/spoof/504045.png,PC,Normal,Indoor,0.037613288,5.9759455e-05,0.00019823354,2.484311e-05,0.42261246
-false accept,Data/test/5620/spoof/561377.png,PC,Normal,Indoor,0.24455106,6.181284e-05,0.022189165,1.5388571e-06,0.38475096
-false accept,Data/test/5091/spoof/520778.png,PC,Normal,Indoor,0.014416761,6.280793e-05,0.060579408,1.5747175e-06,0.34708318
-false accept,Data/test/5620/spoof/543468.png,PC,Normal,Indoor,0.36533585,6.520968e-05,0.005964042,3.791908e-06,0.38617477
-false reject,Data/test/9215/live/525058.png,Live,None (live),None (live),0.9992611,0.999276,0.99993396,0.8431011,0.6985208
-false reject,Data/test/9332/live/543914.png,Live,None (live),None (live),0.71433663,0.9988194,0.99971265,0.95504403,0.7226254
-false reject,Data/test/8657/live/497850.png,Live,None (live),None (live),0.9881798,0.9964748,0.99913424,0.97826695,0.5663682
-false reject,Data/test/8726/live/535866.png,Live,None (live),None (live),0.9943879,0.9946406,0.9998559,0.61116546,0.5684995
-false reject,Data/test/5383/live/510326.png,Live,None (live),None (live),0.15329555,0.9944788,0.9980836,0.9557588,0.6663827
-false reject,Data/test/6789/live/554217.png,Live,None (live),None (live),0.013398281,0.9913498,0.001022191,0.9999901,0.3686001
-false reject,Data/test/8873/live/561229.png,Live,None (live),None (live),0.5298259,0.98782164,0.9796482,0.99398345,0.57685703
-false reject,Data/test/8015/live/542049.png,Live,None (live),None (live),0.99869436,0.9843301,0.9718848,0.9949528,0.65691423
-false reject,Data/test/8924/live/512128.png,Live,None (live),None (live),0.95763403,0.98173976,0.98650396,0.9558103,0.74774927
-false reject,Data/test/7607/live/518317.png,Live,None (live),None (live),0.8918315,0.97916245,0.9726379,0.98371303,0.47353166
-false reject,Data/test/5820/live/503859.png,Live,None (live),None (live),0.9869878,0.9781361,0.9898587,0.8804039,0.69817317
-false reject,Data/test/9014/live/544452.png,Live,None (live),None (live),0.9818812,0.9757412,0.97977054,0.96960485,0.5551504
-false reject,Data/test/8714/live/531907.png,Live,None (live),None (live),0.001936926,0.97075874,0.25967154,0.99994314,0.5795504
-false reject,Data/test/9812/live/504366.png,Live,None (live),None (live),0.982485,0.96936834,0.99880874,0.23017924,0.58722734
-false reject,Data/test/4992/live/521731.png,Live,None (live),None (live),0.9837901,0.969302,0.96479857,0.973709,0.52983266
-false reject,Data/test/9345/live/559029.png,Live,None (live),None (live),0.99443626,0.96403354,0.97954285,0.9321499,0.5352936
-false reject,Data/test/7062/live/531922.png,Live,None (live),None (live),0.9957522,0.96393824,0.9969831,0.5721255,0.543606
-false reject,Data/test/9994/live/511935.png,Live,None (live),None (live),0.09114518,0.96091884,0.9636227,0.95284355,0.72484356
-false reject,Data/test/9246/live/528307.png,Live,None (live),None (live),0.89014226,0.95738465,0.88277245,0.9905686,0.5852286
-false reject,Data/test/6814/live/530536.png,Live,None (live),None (live),0.99323386,0.948188,0.9933431,0.5310945,0.5700579
+false accept,Data/test/6399/spoof/513328.png,PC,Normal,Indoor,2.4158237e-06,6.699587e-08,6.699587e-08,0.010724199,1.0
+false accept,Data/test/5228/spoof/540037.png,PC,Normal,Indoor,0.0059020924,8.874901e-08,8.874901e-08,0.90664256,1.0
+false accept,Data/test/5226/spoof/504303.png,PC,Normal,Indoor,0.00046534726,1.9718897e-07,1.9718897e-07,0.94621795,1.0
+false accept,Data/test/5228/spoof/519226.png,PC,Normal,Indoor,0.0061487565,2.3671048e-07,2.3671048e-07,0.9314129,1.0
+false accept,Data/test/5228/spoof/551613.png,PC,Normal,Indoor,0.011801031,4.4837486e-07,4.4837486e-07,0.8767132,1.0
+false accept,Data/test/5228/spoof/533273.png,PC,Normal,Indoor,0.020000104,5.425248e-07,5.425248e-07,0.80514765,1.0
+false accept,Data/test/5226/spoof/501631.png,PC,Normal,Indoor,0.001405237,5.454871e-07,5.454871e-07,0.88385737,1.0
+false accept,Data/test/5226/spoof/521397.png,PC,Normal,Indoor,0.0007650743,6.200402e-07,6.200402e-07,0.9402451,1.0
+false accept,Data/test/6399/spoof/507383.png,PC,Normal,Indoor,2.1737803e-06,6.2099053e-07,6.2099053e-07,0.0012698058,1.0
+false accept,Data/test/5226/spoof/537510.png,PC,Normal,Indoor,0.0030054045,6.4094735e-07,6.4094735e-07,0.9501797,1.0
+false accept,Data/test/6267/spoof/515508.png,PC,Normal,Indoor,4.5255665e-06,7.1346926e-07,7.1346926e-07,0.00684869,1.0
+false accept,Data/test/5226/spoof/506657.png,PC,Normal,Indoor,0.002104955,7.15796e-07,7.15796e-07,0.9233793,1.0
+false accept,Data/test/5226/spoof/531372.png,PC,Normal,Indoor,0.0012725961,7.383551e-07,7.383551e-07,0.9775819,1.0
+false accept,Data/test/5226/spoof/494552.png,PC,Normal,Indoor,0.0058198934,8.0831774e-07,8.0831774e-07,0.9194197,1.0
+false accept,Data/test/5226/spoof/498107.png,PC,Normal,Indoor,0.0009330768,8.260096e-07,8.260096e-07,0.94597536,1.0
+false accept,Data/test/5228/spoof/504423.png,PC,Normal,Indoor,0.0046462035,1.0006465e-06,1.0006465e-06,0.83463585,1.0
+false accept,Data/test/5226/spoof/557348.png,PC,Normal,Indoor,0.0030071465,1.0216484e-06,1.0216484e-06,0.96888596,1.0
+false accept,Data/test/5228/spoof/539879.png,PC,Normal,Indoor,0.008378908,1.2051706e-06,1.2051706e-06,0.951054,1.0
+false accept,Data/test/5226/spoof/538800.png,PC,Normal,Indoor,0.0007027665,1.2585089e-06,1.2585089e-06,0.95511645,1.0
+false accept,Data/test/5228/spoof/556112.png,PC,Normal,Indoor,0.023452772,1.3044255e-06,1.3044255e-06,0.97066665,1.0
+false reject,Data/test/4992/live/521731.png,Live,None (live),None (live),0.9837901,0.9994642,0.94514245,0.99947304,0.0034926361
+false reject,Data/test/5820/live/503859.png,Live,None (live),None (live),0.9869878,0.9972313,0.9972326,0.938428,0.9998423
+false reject,Data/test/8154/live/540841.png,Live,None (live),None (live),0.9999347,0.9961538,0.9961565,0.93522924,0.9997485
+false reject,Data/test/8662/live/516602.png,Live,None (live),None (live),0.99998534,0.9956358,0.97535986,0.9965675,0.12099262
+false reject,Data/test/8924/live/512128.png,Live,None (live),None (live),0.95763403,0.9946379,0.981043,0.9950295,0.05635937
+false reject,Data/test/7607/live/518317.png,Live,None (live),None (live),0.8918315,0.97955346,0.29896054,0.99522215,0.23738188
+false reject,Data/test/9799/live/527775.png,Live,None (live),None (live),0.9410311,0.97922987,0.98124874,0.937608,0.91639495
+false reject,Data/test/5010/live/515605.png,Live,None (live),None (live),0.92141163,0.9775258,0.8305891,0.9950295,0.41154498
+false reject,Data/test/9831/live/559656.png,Live,None (live),None (live),0.9966329,0.9719804,0.9723627,0.73434764,0.9944454
+false reject,Data/test/9025/live/498932.png,Live,None (live),None (live),0.95078105,0.96874744,0.8528834,0.9888073,0.38450715
+false reject,Data/test/9276/live/519725.png,Live,None (live),None (live),0.97602624,0.9653386,0.82012945,0.9765321,0.18158999
+false reject,Data/test/7570/live/541796.png,Live,None (live),None (live),0.8959276,0.96512324,0.9711217,0.943926,0.7183063
+false reject,Data/test/6799/live/545738.png,Live,None (live),None (live),0.060110144,0.9649757,0.7906526,0.9985115,0.61634517
+false reject,Data/test/8420/live/533312.png,Live,None (live),None (live),0.9975871,0.9563904,0.9577817,0.077224,0.9939533
+false reject,Data/test/8657/live/497850.png,Live,None (live),None (live),0.9881798,0.94896525,0.90150815,0.99246997,0.73426414
+false reject,Data/test/9497/live/544594.png,Live,None (live),None (live),0.028007897,0.93812984,0.6046345,0.9919411,0.4772114
+false reject,Data/test/5550/live/529573.png,Live,None (live),None (live),0.9990809,0.9267555,0.9282087,0.5567466,0.99073243
+false reject,Data/test/7488/live/543216.png,Live,None (live),None (live),0.7901932,0.92363894,0.93200666,0.36519116,0.96055263
+false reject,Data/test/9256/live/507342.png,Live,None (live),None (live),0.9844505,0.9222878,0.8912768,0.939804,0.4256657
+false reject,Data/test/8415/live/551136.png,Live,None (live),None (live),0.95663816,0.9072455,0.90936327,0.007697752,0.996451

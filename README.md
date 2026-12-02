@@ -41,7 +41,9 @@ small `--n-sample` (or `--n-train/--n-val/--n-test`) and a separate output folde
 
 ## Settings
 Both models use seed 228 for the data subsets, loader shuffling, augmentation and `torch`/`numpy`/`random`, and are
-trained for 1 epoch on all training rows from the crop cache.
+trained for 1 epoch on all training rows from the crop cache. The MoE is trained in two stages: the experts (with a
+first gate) on 90% of the training subjects, then the gate alone on the other 10%, whose faces the experts have not
+seen, so it learns from real expert mistakes which expert to trust.
 
 | Setting | Value |
 |---|---|
@@ -50,14 +52,16 @@ trained for 1 epoch on all training rows from the crop cache.
 | Optimiser | AdamW, learning rate 1e-4, weight decay 1e-4, batch size 64 |
 | Loss | BCE with the spoof class weighted by #live / #spoof; the MoE adds 0.5 x each expert's BCE and 0.1 x the aux cross entropies (attack type; illumination and environment), on spoof images only |
 | Gate | MLP on both experts' 512-d features, 1024 -> 64 -> 2 with ReLU and softmax, weighting the two spoof logits |
-| Model selection | the epoch with the best validation AUC |
+| Gate training (stage 2) | experts frozen; 10% of the training subjects held out (seeded); loss = fused BCE + cross entropy of the gate against the expert with the lower BCE on each image; AdamW, learning rate 1e-3, 3 epochs |
+| Model selection | the epoch with the best validation AUC (in each MoE stage) |
 | Decision | spoof if P(spoof) >= 0.5 |
 
 ## Results
-`results/` holds the configs, training logs (`history.csv`), val/test scores, metric tables and figures of the baseline,
+`results/` holds the configs, training logs (`history.csv`, and `gate_history.csv` for the MoE gate), val/test scores, metric tables and figures of the baseline,
 the MoE, the comparison and the EDA. `bash scripts/collect_results.sh` copies them from `outputs/`. The model
-checkpoints are not committed; the training commands above rebuild them (about 15 min for the baseline and 33 min
+checkpoints are not committed; the training commands above rebuild them (about 15 min for the baseline and 40 min
 for the MoE on an RTX 3070 laptop GPU). The comparison and error analysis can be regenerated from the committed scores:
 ```bash
 uv run python -m checkpoint1.compare --baseline-dir results/baseline --moe-dir results/moe --out-dir outputs/compare_check
 ```
+`uv run python scripts/architecture_diagram.py --out-dir <dir>` draws the architecture figure (Fig. 1) as PDF and PNG.

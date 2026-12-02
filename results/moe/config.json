@@ -15,6 +15,9 @@
       "environment": 2
     }
   },
+  "gate_fraction": 0.1,
+  "gate_epochs": 3,
+  "gate_lr": 0.001,
   "workers": 8,
   "manifest_dir": "data/processed",
   "crop_dir": "data/processed/crops",
@@ -26,6 +29,8 @@
   "rows": {
     "train": 442001,
     "val": 50381,
-    "test": 64652
+    "test": 64652,
+    "expert_train": 398269,
+    "gate_train": 43732
   }
 }

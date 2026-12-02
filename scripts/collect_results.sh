@@ -10,6 +10,7 @@ for model in baseline moe; do
   mkdir -p "results/$model"
   cp "outputs/$model"/{config.json,history.csv,scores_val.csv,scores_test.csv} "results/$model/"
 done
+cp outputs/moe/gate_history.csv results/moe/
 mkdir -p results/baseline/figures results/compare/figures results/eda/figures
 cp outputs/baseline/figures/*.png results/baseline/figures/
 cp outputs/compare/*.csv results/compare/
