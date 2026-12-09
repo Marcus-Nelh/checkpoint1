@@ -33,6 +33,7 @@ Use seed 228 for every step.
 | Baseline | `uv run python -m checkpoint1.baseline --n-train all --n-val all --n-test all --epochs 1 --crop-dir data/processed/crops` | `notebooks/baseline.ipynb` |
 | Mixture of Experts | `uv run python -m checkpoint1.moe --n-train all --n-val all --n-test all --epochs 1 --crop-dir data/processed/crops` | `notebooks/moe.ipynb` |
 | Compare baseline and MoE, error analysis | `uv run python -m checkpoint1.compare` | `notebooks/moe.ipynb` |
+| Inference demo (a few test images) | `uv run python -m checkpoint1.demo --crop-dir data/processed/crops` | |
 
 Run `checkpoint1.preprocess` before the notebooks and the baseline. `checkpoint1.crops` saves the face crop and the
 background crop (the context crop with the face filled with the ImageNet mean colour) of each row as 240 px JPEGs, so training does not decode
